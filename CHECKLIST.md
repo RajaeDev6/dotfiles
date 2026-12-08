@@ -40,11 +40,12 @@ the running services. IDs match the output of `verify.sh`.
 
 ## Bar (polybar)
 - [ ] **B1** auto: the config is custom (under 200 lines, no copied module packs)
-- [ ] **B2** auto: modules present: workspaces, clock, Spotify, volume, Wi-Fi, battery, keys, power
+- [ ] **B2** auto: modules present: workspaces, open windows, clock, Spotify, volume, Wi-Fi, battery, keys, power
 - [ ] **B3** auto: the Spotify script follows playerctl events rather than polling
 - [ ] **B4** manual: the bar floats at the top with rounded corners
 - [ ] **B5** manual: the Spotify title shows while music plays, clicks control playback, it hides when Spotify closes
 - [ ] **B6** manual: clicking the clock shows a calendar, clicking Wi-Fi shows networks, right-click volume opens the mixer
+- [ ] **B7** auto: the open-windows list follows i3 events rather than polling; manual: clicking an app focuses it
 
 ## Menus
 - [ ] **M1** auto: the power menu offers Lock, Sleep, Log out, Restart, Power off, with confirmation on the last three

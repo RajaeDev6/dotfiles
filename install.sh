@@ -18,6 +18,7 @@ PKGS=(
   polybar rofi picom dunst         # bar, launcher and menus, animations, notifications
   feh imagemagick                  # wallpaper, colour extraction
   playerctl                        # Spotify in the bar, media keys
+  python                           # open-windows list in the bar
   maim xclip                       # screenshots to file and clipboard
   brightnessctl libnotify          # brightness keys, popups
   xorg-xprop xorg-xrandr xorg-setxkbmap xf86-input-libinput

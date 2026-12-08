@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+# Lists open windows for polybar, focused one in the accent colour, click to
+# focus. Redraws on i3 window/workspace events instead of polling.
+import configparser
+import json
+import os
+import subprocess
+
+THEME = os.path.expanduser("~/.cache/theme/polybar.ini")
+MAX_SHOWN = 6
+
+ICONS = {
+    "kitty": "", "alacritty": "", "xterm": "",
+    "firefox": "", "chromium": "", "google-chrome": "",
+    "spotify": "", "code": "\U000f0a1e", "discord": "\U000f066f",
+    "thunar": "", "dolphin": "", "pcmanfm": "",
+    "pavucontrol": "\U000f057e",
+}
+DEFAULT_ICON = ""
+
+
+def windows(node, ws=None):
+    if node.get("type") == "workspace":
+        ws = node.get("name")
+        if ws == "__i3_scratch":
+            return
+    props = node.get("window_properties")
+    if node.get("window") and props:
+        yield node, props
+    for child in node.get("nodes", []) + node.get("floating_nodes", []):
+        yield from windows(child, ws)
+
+
+def colours():
+    # Read on every redraw so a wallpaper change recolours the list too.
+    ini = configparser.ConfigParser()
+    ini.read(THEME)
+    c = ini["colors"] if ini.has_section("colors") else {}
+    return c.get("accent", "#F580B2"), c.get("muted", "#AC9AAC")
+
+
+def render():
+    accent, muted = colours()
+    tree = json.loads(subprocess.run(["i3-msg", "-t", "get_tree"],
+                                     capture_output=True, text=True).stdout)
+    parts = []
+    for node, props in windows(tree):
+        cls = (props.get("class") or props.get("instance") or "window")
+        key = cls.lower()
+        name = cls.replace("%", "").replace(":", "")
+        if len(name) > 14:
+            name = name[:13] + "…"
+        colour = accent if node.get("focused") else muted
+        icon = ICONS.get(key, DEFAULT_ICON)
+        parts.append(
+            f"%{{A1:i3-msg -q '[con_id={node['id']}]' focus:}}"
+            f"%{{F{colour}}}%{{T2}}{icon}%{{T-}} {name}%{{F-}}%{{A}}")
+    if len(parts) > MAX_SHOWN:
+        extra = len(parts) - MAX_SHOWN
+        parts = parts[:MAX_SHOWN] + [f"%{{F{muted}}}+{extra}%{{F-}}"]
+    print("   ".join(parts), flush=True)
+
+
+render()
+sub = subprocess.Popen(["i3-msg", "-t", "subscribe", "-m", '["window","workspace"]'],
+                       stdout=subprocess.PIPE, text=True)
+for _ in sub.stdout:
+    render()

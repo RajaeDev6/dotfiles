@@ -71,9 +71,10 @@ check R2 "Alt+D launcher, Alt+Tab switcher" bash -c "grep -q '^bindsym \$mod+d e
 
 section "Bar"
 check B1 "custom config, under 200 lines" bash -c "[ \$(wc -l < '$DOT/polybar/config.ini') -lt 200 ] && [ ! -e '$DOT/polybar/modules.ini' ]"
-check B2 "all modules present" bash -c "for m in workspaces date spotify volume network battery keys power; do
+check B2 "all modules present" bash -c "for m in workspaces windows date spotify volume network battery keys power; do
   grep -q \"^\\[module/\$m\\]\" '$DOT/polybar/config.ini' || { echo \"missing module: \$m\"; exit 1; }; done"
 check B3 "Spotify follows events" grep -q -- '--follow' "$DOT/polybar/scripts/spotify"
+check B7 "window list follows i3 events" grep -q -- "subscribe" "$DOT/polybar/scripts/windows"
 
 section "Menus"
 check M1 "power menu options and confirmation" bash -c "f='$DOT/rofi/scripts/powermenu'; for w in Lock Sleep 'Log out' Restart 'Power off'; do grep -q \"\$w\" \"\$f\" || { echo \"missing: \$w\"; exit 1; }; done
