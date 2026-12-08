@@ -50,6 +50,8 @@ bindsym $sup+f exec firefox
 bindsym $sup+b exec $browser
 ## Open Spotify
 bindsym $sup+s exec spotify
+## Jot notebook - notes app
+bindsym $sup+j exec /home/metrix/Projects/notebook/build/bin/jot
 ## Open Discord
 bindsym $sup+d exec discord
 ## Show this keybinding list
