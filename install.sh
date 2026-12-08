@@ -23,6 +23,7 @@ PKGS=(
   brightnessctl libnotify          # brightness keys, popups
   xorg-xprop xorg-xrandr xorg-setxkbmap xf86-input-libinput
   pavucontrol networkmanager
+  polkit-gnome                     # password prompts, far lighter than the KDE agent
   ttf-nerd-fonts-symbols           # bar icons (2 MB); text uses your Iosevka Nerd Font
 )
 
@@ -30,9 +31,6 @@ bold "Installing packages"
 # -Syu: Arch only supports installing against a fresh package list, and a
 # stale one is what makes mirrors return 404 for old package versions.
 sudo pacman -Syu --needed "${PKGS[@]}"
-if [[ ! -x /usr/lib/polkit-kde-authentication-agent-1 && ! -x /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 ]]; then
-  sudo pacman -S --needed polkit-gnome
-fi
 ok "packages"
 fc-list | grep -q "Iosevka Nerd Font" || echo "    note: Iosevka Nerd Font not found, text falls back to your default monospace font"
 
