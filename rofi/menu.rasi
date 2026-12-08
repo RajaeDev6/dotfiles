@@ -1,0 +1,23 @@
+/* Small popup that drops from the top-right of the bar. */
+@import "~/.config/rofi/theme.rasi"
+
+window {
+    location: north east;
+    anchor: north east;
+    x-offset: -8px;
+    y-offset: 50px;
+    width: 260px;
+    padding: 10px;
+    border-radius: 20px;
+}
+
+mainbox { children: [ listview ]; }
+
+listview {
+    lines: 5;
+    fixed-height: false;
+    dynamic: true;
+}
+
+element { padding: 11px 14px; }
+element-icon { enabled: false; }

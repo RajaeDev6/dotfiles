@@ -1,0 +1,99 @@
+/* Centred launcher. Colours are imported from the generated palette. */
+@import "~/.cache/theme/rofi.rasi"
+
+* {
+    font: "Iosevka Nerd Font 11";
+    background-color: transparent;
+    text-color: @fg;
+    spacing: 0;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 560px;
+    border-radius: 20px;
+    background-color: @bg;
+    padding: 16px;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+    spacing: 12px;
+}
+
+inputbar {
+    children: [ prompt, entry ];
+    background-color: @surface;
+    border-radius: 999px;
+    padding: 12px 18px;
+    spacing: 12px;
+}
+
+prompt {
+    text-color: @accent;
+    font: "Iosevka Nerd Font 14";
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder: "Search";
+    placeholder-color: @muted;
+    cursor: text;
+    vertical-align: 0.5;
+    font: "Iosevka Nerd Font 12";
+}
+
+listview {
+    lines: 7;
+    columns: 1;
+    fixed-height: true;
+    scrollbar: false;
+    spacing: 4px;
+    cycle: true;
+}
+
+element {
+    padding: 10px 14px;
+    border-radius: 12px;
+    spacing: 14px;
+    cursor: pointer;
+}
+
+element normal.normal, element alternate.normal {
+    background-color: transparent;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color: @on-accent;
+}
+
+element selected.active, element normal.active, element alternate.active {
+    text-color: @accent;
+}
+element selected.active { background-color: @accent; text-color: @on-accent; }
+
+element normal.urgent, element alternate.urgent { text-color: @urgent; }
+
+element-icon {
+    size: 28px;
+    vertical-align: 0.5;
+    cursor: inherit;
+}
+
+element-text {
+    text-color: inherit;
+    vertical-align: 0.5;
+    cursor: inherit;
+}
+
+message {
+    background-color: @surface;
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+textbox {
+    text-color: @fg;
+}

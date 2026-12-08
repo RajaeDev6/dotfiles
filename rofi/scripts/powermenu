@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Power menu: lock, sleep, log out, restart, power off.
+menu="$HOME/.config/rofi/menu.rasi"
+lock=$'\Uf033e  Lock'
+sleep=$'\Uf04b2  Sleep'
+logout=$'\Uf0343  Log out'
+reboot=$'\Uf0709  Restart'
+off=$'\Uf0425  Power off'
+
+confirm() {
+  local yes="Yes, ${1,,}"
+  [[ "$(printf '%s\n%s\n' "$yes" "Cancel" | rofi -dmenu -i -no-custom -theme "$menu" \
+        -theme-str 'listview { lines: 2; }' -p "")" == "$yes" ]]
+}
+
+choice=$(printf '%s\n' "$lock" "$sleep" "$logout" "$reboot" "$off" |
+  rofi -dmenu -i -no-custom -theme "$menu" -p "")
+
+case "$choice" in
+  "$lock")   loginctl lock-session ;;
+  "$sleep")  systemctl suspend ;;
+  "$logout") confirm "Log out" && i3-msg -q exit ;;
+  "$reboot") confirm "Restart" && systemctl reboot ;;
+  "$off")    confirm "Power off" && systemctl poweroff ;;
+esac

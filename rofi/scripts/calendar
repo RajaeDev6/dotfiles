@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Month calendar popup with today highlighted.
+source "$HOME/.cache/theme/colors.sh" 2>/dev/null || accent="#B9A3F5"
+day=$(date +%-d)
+body=$(cal | sed -E "3,\$s/(^| )($day)( |\$)/\1<span foreground='$accent' weight='bold'>\2<\/span>\3/")
+rofi -dmenu -theme "$HOME/.config/rofi/menu.rasi" -mesg "$body" \
+  -theme-str 'window { location: north; anchor: north; x-offset: 0; width: 250px; }
+              mainbox { children: [ message ]; } message { background-color: transparent; }
+              textbox { font: "Iosevka Nerd Font 12"; }' </dev/null >/dev/null

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Wallpaper picker with thumbnails.
+dir="${WALLPAPER_DIR:-$HOME/.config/i3/wallpapers}"
+thumbs="$HOME/.cache/theme/thumbs"
+mkdir -p "$thumbs"
+
+mapfile -t walls < <(find -L "$dir" -maxdepth 1 -type f -iregex '.*\.\(jpe?g\|png\|webp\)' | sort)
+(( ${#walls[@]} )) || { notify-send "Wallpaper" "No images in $dir"; exit 1; }
+
+missing=0
+for w in "${walls[@]}"; do
+  t="$thumbs/$(md5sum <<<"$w" | cut -c1-16).png"
+  [[ -f "$t" ]] || missing=1
+done
+(( missing )) && notify-send -h string:x-dunst-stack-tag:wall "Wallpaper" "Making previews, one moment"
+
+idx=$(for w in "${walls[@]}"; do
+  t="$thumbs/$(md5sum <<<"$w" | cut -c1-16).png"
+  [[ -f "$t" ]] || magick "$w[0]" -resize '320x200^' -gravity center -extent 320x200 "$t"
+  name=${w##*/}; name=${name%.*}; (( ${#name} > 18 )) && name="${name:0:17}…"
+  printf '%s\0icon\x1f%s\n' "$name" "$t"
+done | rofi -dmenu -i -no-custom -show-icons -format i -p "" \
+  -theme-str 'window { width: 760px; }
+              listview { columns: 3; lines: 3; spacing: 8px; }
+              element { orientation: vertical; padding: 8px; spacing: 6px; }
+              element-icon { size: 150px; }
+              element-text { horizontal-align: 0.5; }
+              entry { placeholder: "Search wallpapers"; }') || exit 0
+
+[[ -n "$idx" ]] && "$HOME/.config/i3/scripts/wallpaper" set "${walls[$idx]}"

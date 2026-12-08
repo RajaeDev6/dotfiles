@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Wi-Fi picker using NetworkManager's nmcli.
+menu="$HOME/.config/rofi/menu.rasi"
+style='window { width: 340px; } listview { lines: 8; }'
+ask() { rofi -dmenu -i -theme "$menu" -theme-str "$style" -p "" "$@"; }
+
+if [[ "$(nmcli radio wifi)" == disabled ]]; then
+  [[ "$(echo $'\Uf05a9  Turn Wi-Fi on' | ask -no-custom)" ]] && nmcli radio wifi on \
+    && notify-send "Wi-Fi" "Turned on, scanning for networks"
+  exit
+fi
+
+bars() { local s=$1
+  if   (( s >= 75 )); then echo $'\Uf0928'
+  elif (( s >= 50 )); then echo $'\Uf0925'
+  elif (( s >= 25 )); then echo $'\Uf0922'
+  else echo $'\Uf091f'; fi; }
+
+declare -A seen
+rows=() ssids=()
+while IFS=: read -r inuse signal security ssid; do
+  [[ -z "$ssid" || -n "${seen[$ssid]:-}" ]] && continue
+  seen[$ssid]=1
+  mark=""; [[ "$inuse" == "*" ]] && mark="  ·  connected"
+  lockicon=""; [[ -n "$security" && "$security" != "--" ]] && lockicon=$'  \Uf033e'
+  rows+=("$(bars "$signal")  $ssid$lockicon$mark")
+  ssids+=("$ssid|$security")
+done < <(nmcli -t -e no -f IN-USE,SIGNAL,SECURITY,SSID device wifi list --rescan auto 2>/dev/null |
+         sort -t: -k2,2nr)
+
+idx=$( { printf '%s\n' "${rows[@]}"; echo $'\Uf05aa  Turn Wi-Fi off'; } |
+  ask -no-custom -format i -mesg "Wi-Fi networks") || exit 0
+[[ -z "$idx" ]] && exit 0
+if (( idx == ${#rows[@]} )); then nmcli radio wifi off; notify-send "Wi-Fi" "Turned off"; exit; fi
+
+IFS='|' read -r ssid security <<<"${ssids[$idx]}"
+if nmcli -g NAME connection show | grep -Fxq "$ssid"; then
+  out=$(nmcli connection up id "$ssid" 2>&1)
+elif [[ -n "$security" && "$security" != "--" ]]; then
+  pass=$(rofi -dmenu -password -theme "$menu" -p $'\Uf033e' \
+    -theme-str 'mainbox { children: [ message, inputbar ]; } window { width: 340px; }' \
+    -mesg "Password for $ssid" </dev/null) || exit 0
+  [[ -z "$pass" ]] && exit 0
+  out=$(nmcli device wifi connect "$ssid" password "$pass" 2>&1)
+else
+  out=$(nmcli device wifi connect "$ssid" 2>&1)
+fi
+if [[ $? -eq 0 ]]; then notify-send "Wi-Fi" "Connected to $ssid"
+else notify-send -u critical "Wi-Fi" "Couldn't connect to $ssid, check the password and try again"; fi

@@ -1,0 +1,18 @@
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    terminal: "kitty";
+    drun-display-format: "{name}";
+    window-format: "{c}  ·  {t}";
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+    display-drun: "";
+    display-run: "";
+    display-window: "";
+    kb-cancel: "Escape,Control+g";
+}
+@theme "~/.config/rofi/theme.rasi"

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Searchable keybinding cheatsheet built from the "## " notes in the i3 config.
+source "$HOME/.cache/theme/colors.sh" 2>/dev/null || accent="#B9A3F5"
+conf="$HOME/.config/i3/config"
+
+awk -v accent="$accent" '
+function esc(s){ gsub(/&/,"\\&amp;",s); gsub(/</,"\\&lt;",s); gsub(/>/,"\\&gt;",s); return s }
+function key(b,   n,p,i,out,k){
+  n=split(b,p,"+"); out=""
+  for(i=1;i<=n;i++){ k=p[i]
+    if(k=="$mod")k="Alt"; else if(k=="$sup")k="Super"; else if(k=="Return")k="Enter"
+    else if(k=="semicolon")k=";"; else if(k=="slash")k="/"; else if(k=="grave")k="`"
+    else if(k=="space")k="Space"; else if(k=="Escape")k="Esc"
+    else if(k ~ /^XF86/){ sub(/^XF86/,"",k); 
+      k=gensub(/([a-z])([A-Z])/,"\\1 \\2","g",k) " key" }
+    else if(length(k)==1)k=toupper(k)
+    out = out (out==""?"":" + ") k }
+  return out }
+/^### /{ sub(/^### /,""); printf "<span foreground=\"%s\" weight=\"bold\">%s</span>\n", accent, esc($0); next }
+/^## /{ desc=substr($0,4); want=1; next }
+want { want=0
+  if(index(desc," | ")){ k=substr(desc,index(desc," | ")+3); desc=substr(desc,1,index(desc," | ")-1) }
+  else if($1=="bindsym"){ b=$2; if(b=="--release")b=$3; k=key(b) }
+  else next
+  printf "    <b>%-26s</b>%s\n", esc(k), esc(desc) }
+' "$conf" |
+rofi -dmenu -i -markup-rows -no-custom -p "" -mesg "Keybindings, type to filter" \
+  -theme-str 'window { width: 680px; } listview { lines: 14; }
+              element { padding: 6px 12px; } element-icon { enabled: false; }
+              element selected.normal { background-color: @surface2; text-color: @fg; }
+              entry { placeholder: "Filter"; }' >/dev/null
