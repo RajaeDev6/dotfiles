@@ -4,14 +4,6 @@ set -e
 DOTFILES="$HOME/dotfiles"
 BASHRC="$HOME/.bashrc"
 
-echo "Installing Starship..."
-curl -sS https://starship.rs/install.sh | sh
-mkdir -p ~/.config
-touch ~/.config/starship.toml
-starship preset pure-preset -o ~/.config/starship.toml
-grep -qxF 'eval "$(starship init bash)"' "$BASHRC" || \
-  echo 'eval "$(starship init bash)"' >> "$BASHRC"
-
 echo "Setting up Vim..."
 cp "$DOTFILES/.vimrc" ~/.vimrc
 curl -fLo ~/.vim/autoload/plug.vim --create-dirs \
@@ -39,7 +31,7 @@ grep -qxF 'cat ~/dotfiles/art' "$BASHRC" || \
   echo 'cat ~/dotfiles/art' >> "$BASHRC"
 
 grep -qxF 'set -o vi' "$BASHRC" || \
-  echo 'set -o vi"' >> "$BASHRC"
+  echo 'set -o vi' >> "$BASHRC"
 
 echo "Installing Go (safe, non-blocking)..."
 ARCH="$(uname -m)"
@@ -105,8 +97,10 @@ alias ic="vim ~/dotfiles/i3/config"
 
 EOF
 fi
-sudo mkdir -p ~/.vim/pack/colors/start/eyun
-sudo git clone https://github.com/RajaeDev6/eyun.vim ~/.vim/pack/colors/start/eyun
+if [ ! -d ~/.vim/pack/colors/start/eyun/.git ]; then
+  mkdir -p ~/.vim/pack/colors/start
+  git clone https://github.com/RajaeDev6/eyun.vim ~/.vim/pack/colors/start/eyun
+fi
 
 echo "Setup complete"
 echo "Run: source ~/.bashrc"
