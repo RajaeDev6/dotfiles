@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Bluetooth picker using bluetoothctl, styled like the Wi-Fi picker.
+menu="$HOME/.config/rofi/menu.rasi"
+style='window { width: 340px; } listview { lines: 8; }'
+ask() { rofi -dmenu -i -theme "$menu" -theme-str "$style" -p "" "$@"; }
+bt() { bluetoothctl "$@"; }
+info() { bt info "$1" 2>/dev/null; }
+
+powered() { bt show | grep -q 'Powered: yes'; }
+
+if ! powered; then
+  [[ "$(echo $'\Uf00af  Turn Bluetooth on' | ask -no-custom)" ]] || exit 0
+  rfkill unblock bluetooth 2>/dev/null
+  bt power on >/dev/null && notify-send "Bluetooth" "Turned on"
+  powered || exit 0
+fi
+
+connect() { local mac=$1 name=$2
+  notify-send "Bluetooth" "Connecting to $name"
+  if bt connect "$mac" | grep -q 'Connection successful'; then
+    notify-send "Bluetooth" "Connected to $name"
+  else
+    notify-send -u critical "Bluetooth" "Couldn't connect to $name, make sure it's on and nearby"
+  fi; }
+
+pair_new() {
+  notify-send "Bluetooth" "Scanning for devices, put yours in pairing mode"
+  bt --timeout 10 scan on >/dev/null
+  rows=() macs=()
+  while read -r _ mac name; do
+    info "$mac" | grep -q 'Paired: yes' && continue
+    # Skip nameless devices, their "name" is just the address with dashes
+    [[ -z "$name" || "$name" == "${mac//:/-}" ]] && continue
+    rows+=($'\Uf00af'"  $name"); macs+=("$mac|$name")
+  done < <(bt devices)
+  if (( ${#rows[@]} == 0 )); then
+    notify-send "Bluetooth" "No new devices found, check pairing mode and try again"; exit 0
+  fi
+  idx=$(printf '%s\n' "${rows[@]}" | ask -no-custom -format i -mesg "New devices") || exit 0
+  [[ -z "$idx" ]] && exit 0
+  IFS='|' read -r mac name <<<"${macs[$idx]}"
+  notify-send "Bluetooth" "Pairing with $name"
+  if bt pair "$mac" | grep -q 'Pairing successful'; then
+    bt trust "$mac" >/dev/null
+    connect "$mac" "$name"
+  else
+    notify-send -u critical "Bluetooth" "Couldn't pair with $name, try again with it in pairing mode"
+  fi; }
+
+rows=() macs=()
+while read -r _ mac name; do
+  mark=""; icon=$'\Uf00af'
+  if info "$mac" | grep -q 'Connected: yes'; then mark="  ·  connected"; icon=$'\Uf00b1'; fi
+  rows+=("$icon  $name$mark"); macs+=("$mac|$name|${mark:+1}")
+done < <(bt devices Paired)
+
+n=${#rows[@]}
+idx=$( { printf '%s\n' "${rows[@]}"
+         echo $'\Uf0349  Pair a new device'
+         echo $'\Uf00b2  Turn Bluetooth off'; } |
+  ask -no-custom -format i -mesg "Bluetooth devices") || exit 0
+[[ -z "$idx" ]] && exit 0
+
+if (( idx == n )); then pair_new; exit; fi
+if (( idx == n + 1 )); then bt power off >/dev/null; notify-send "Bluetooth" "Turned off"; exit; fi
+
+IFS='|' read -r mac name connected <<<"${macs[$idx]}"
+if [[ -n "$connected" ]]; then
+  bt disconnect "$mac" >/dev/null && notify-send "Bluetooth" "Disconnected from $name"
+else
+  connect "$mac" "$name"
+fi
