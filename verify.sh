@@ -43,7 +43,7 @@ check F1 "no forest launcher, pywal or --experimental-backends" bash -c \
 check F2 "setup.sh quote and sudo clone fixed" bash -c "! grep -nE \"set -o vi\\\"|sudo (git clone|mkdir -p ~)\" '$DOT/setup.sh'"
 check F3 "kitty font is installed" bash -c "f=\$(sed -nE 's/^font_family +family=\"([^\"]+)\".*/\\1/p' '$DOT/kitty/kitty.conf'); [ -n \"\$f\" ] && fc-list | grep -q \"\$f\""
 check F4 "scripts executable and valid" bash -c "for f in '$DOT'/i3/scripts/* '$DOT'/rofi/scripts/* '$DOT'/polybar/scripts/* '$DOT'/polybar/launch.sh '$DOT'/install.sh; do
-  [ -x \"\$f\" ] || { echo \"not executable: \$f\"; exit 1; }; bash -n \"\$f\" || exit 1; done"
+  [ -x \"\$f\" ] || { echo \"not executable: \$f\"; exit 1; }; if head -1 \"\$f\" | grep -q python; then python3 -c \"import ast,sys; ast.parse(open(sys.argv[1]).read())\" \"\$f\"; else bash -n \"\$f\"; fi || exit 1; done"
 
 section "i3"
 check I1 "config validates (i3 -C)" bash -c "command -v i3 >/dev/null || { echo 'i3 not installed'; exit 1; }; out=\$(i3 -C -c '$DOT/i3/config' 2>&1); ! grep -qiE 'error|warn' <<<\"\$out\" || { echo \"\$out\"; exit 1; }"
