@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Streams Spotify's state to polybar. playerctl --follow pushes updates on
+# change, so nothing polls. Prints an empty line when Spotify is closed.
+pc="playerctl -p spotify"
+prev="%{A1:$pc previous:}\Uf04ae%{A}"
+next="%{A1:$pc next:}\Uf04ad%{A}"
+while true; do
+  $pc metadata --follow --format '{{status}}|{{xesam:title}}|{{xesam:artist}}' 2>/dev/null |
+  while IFS='|' read -r status title artist; do
+    if [[ -z "$status" || "$status" == Stopped ]]; then echo; continue; fi
+    [[ "$status" == Playing ]] && icon=$'\Uf03e4' || icon=$'\Uf040a'
+    text="${title//%\{/} · ${artist//%\{/}"
+    (( ${#text} > 40 )) && text="${text:0:39}…"
+    printf '%%{T2}%%{F-}%b  %%{A1:%s play-pause:}%s%%{A}  %b%%{T-}  %s\n' \
+      "$prev" "$pc" "$icon" "$next" "$text"
+  done
+  echo
+  sleep 3
+done
