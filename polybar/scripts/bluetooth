@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Bar icon: off, on, or connected (with the device name).
+if ! bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
+  muted=$(grep -oP '^muted\s*=\s*\K\S+' ~/.cache/theme/polybar.ini 2>/dev/null)
+  echo "%{F${muted:-#6E6E6E}}%{T2}󰂲%{T-}%{F-}"; exit
+fi
+name=$(bluetoothctl devices Connected 2>/dev/null | head -1 | cut -d' ' -f3-)
+if [[ -n "$name" ]]; then echo "%{T2}󰂱%{T-} $name"
+else echo "%{T2}󰂯%{T-}"; fi
