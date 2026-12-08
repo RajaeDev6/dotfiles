@@ -8,6 +8,9 @@ $battery\
 $line_break\
 $character"""
 
+scan_timeout = 100
+command_timeout = 1000
+
 [fill]
 symbol = " "
 
