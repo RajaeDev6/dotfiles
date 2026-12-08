@@ -138,6 +138,8 @@ noremap <leader>z :q!<CR>
 " open explorer
 nnoremap <leader>e :Lexplore<CR>
 
+" forces fzf to open with a readable width and height
+let g:fzf_layout = { 'window': { 'width': 0.9, 'height': 0.6 } }
 "open files in current/sub-dir
 nnoremap <silent> <leader>ff :Files<CR>
 
