@@ -45,7 +45,7 @@ bindsym $mod+d exec --no-startup-id rofi -show drun
 ## Switch between open windows
 bindsym $mod+Tab exec --no-startup-id rofi -show window
 ## Open browser
-bindsym $sup+f exec $browser
+bindsym $sup+f exec firefox
 ## Open Brave
 bindsym $sup+b exec $browser
 ## Open Spotify
