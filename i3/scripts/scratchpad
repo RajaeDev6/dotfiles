@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Toggles a floating terminal running a persistent tmux session.
+if i3-msg -t get_tree | grep -q '"class":"scratchpad"'; then
+  i3-msg -q '[class="^scratchpad$"] scratchpad show'
+else
+  if command -v tmux >/dev/null; then
+    kitty --class scratchpad tmux new-session -A -s scratch &
+  else
+    kitty --class scratchpad &
+  fi
+  for _ in $(seq 40); do
+    i3-msg -t get_tree | grep -q '"class":"scratchpad"' && break
+    sleep 0.05
+  done
+  i3-msg -q '[class="^scratchpad$"] scratchpad show'
+fi

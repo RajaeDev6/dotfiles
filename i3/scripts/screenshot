@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# screenshot full | area | window
+# Saves to ~/Pictures/Screenshots and copies the image to the clipboard.
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+case "${1:-full}" in
+  full)   maim -u "$file" ;;
+  area)   maim -u -s -b 2 -c 0.7,0.7,0.9,0.25 -l "$file" || exit 0 ;;
+  window) maim -u -i "$(xprop -root _NET_ACTIVE_WINDOW | awk '{print $NF}')" "$file" ;;
+  *)      echo "usage: screenshot full|area|window" >&2; exit 2 ;;
+esac
+xclip -selection clipboard -t image/png -i "$file"
+notify-send -i "$file" "Screenshot saved" "Copied to clipboard, ${file/#$HOME/\~}"

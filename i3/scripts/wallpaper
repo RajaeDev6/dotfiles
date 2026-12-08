@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# wallpaper next | prev | random | restore | set <file>
+# Sets the wallpaper with a short cross-fade, then re-themes the desktop.
+set -euo pipefail
+
+dir="${WALLPAPER_DIR:-$HOME/.config/i3/wallpapers}"
+state="$HOME/.cache/theme/wallpaper"
+theme="$HOME/.config/i3/scripts/theme"
+mkdir -p "${state%/*}"
+
+mapfile -t walls < <(find -L "$dir" -maxdepth 1 -type f \
+  -iregex '.*\.\(jpe?g\|png\|webp\)' | sort)
+(( ${#walls[@]} )) || { notify-send "Wallpaper" "No images in $dir"; exit 1; }
+
+current=$(cat "$state" 2>/dev/null || true)
+
+index_of() {
+  local i
+  for i in "${!walls[@]}"; do [[ "${walls[$i]}" == "$1" ]] && { echo "$i"; return; }; done
+  echo -1
+}
+
+case "${1:-next}" in
+  next)    i=$(index_of "$current"); new="${walls[$(( (i + 1) % ${#walls[@]} ))]}" ;;
+  prev)    i=$(index_of "$current"); (( i < 0 )) && i=0
+           new="${walls[$(( (i - 1 + ${#walls[@]}) % ${#walls[@]} ))]}" ;;
+  random)  new="${walls[RANDOM % ${#walls[@]}]}" ;;
+  restore) new="${current:-${walls[0]}}"; [[ -f "$new" ]] || new="${walls[0]}" ;;
+  set)     new="${2:?usage: wallpaper set <file>}"; [[ "$new" = /* ]] || new="$PWD/$new" ;;
+  *)       echo "usage: wallpaper next|prev|random|restore|set <file>" >&2; exit 2 ;;
+esac
+
+# Cross-fade: cover the screen with the old wallpaper in a window, swap the
+# real one underneath, then close the cover so picom fades it out.
+fade_pid=""
+if [[ "${1:-next}" != restore && -f "$current" ]] && pgrep -x picom >/dev/null; then
+  feh --class wallfade --no-fehbg -F -Z -x "$current" &
+  fade_pid=$!
+  for _ in $(seq 20); do
+    i3-msg -t get_tree 2>/dev/null | grep -q '"class":"wallfade"' && break
+    sleep 0.05
+  done
+fi
+
+feh --no-fehbg --bg-fill "$new"
+echo "$new" >"$state"
+
+if [[ "${1:-next}" == restore ]]; then
+  "$theme" "$new"
+else
+  "$theme" "$new" &
+  sleep 0.15
+  [[ -n "$fade_pid" ]] && kill "$fade_pid" 2>/dev/null || true
+  wait
+fi

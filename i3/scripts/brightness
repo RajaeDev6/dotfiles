@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# brightness up | down   (shows a progress popup)
+case "${1:-}" in
+  up)   brightnessctl -q set 5%+ ;;
+  down) brightnessctl -q -n1 set 5%- ;;
+  *)    echo "usage: brightness up|down" >&2; exit 2 ;;
+esac
+v=$(( $(brightnessctl get) * 100 / $(brightnessctl max) ))
+notify-send -a osd -h string:x-dunst-stack-tag:osd -h int:value:"$v" "Brightness  $v%"

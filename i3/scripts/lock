@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Locks with the pre-blurred wallpaper made by the theme script. exec keeps
+# xss-lock's sleep-delay file descriptor with i3lock so suspend waits for it.
+source "$HOME/.cache/theme/colors.sh" 2>/dev/null || bg="#141417"
+img="$HOME/.cache/theme/lock.png"
+playerctl -a pause 2>/dev/null || true
+if [[ -f "$img" ]]; then
+  exec i3lock -n -e -f -i "$img" -c "${bg#\#}"
+else
+  exec i3lock -n -e -f -c "${bg#\#}"
+fi

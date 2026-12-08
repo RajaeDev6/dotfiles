@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Started once per i3 login.
+for agent in /usr/lib/polkit-kde-authentication-agent-1 \
+             /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1; do
+  [[ -x "$agent" ]] && { "$agent" & break; }
+done
+
+xss-lock --transfer-sleep-lock -- "$HOME/.config/i3/scripts/lock" &
+picom -b
+
+"$HOME/.config/i3/scripts/wallpaper" restore
+dunst -config "$HOME/.cache/theme/dunstrc" &
