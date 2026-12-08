@@ -12,6 +12,7 @@ MAX_SHOWN = 6
 ICONS = {
     "kitty": "", "alacritty": "", "xterm": "",
     "firefox": "", "chromium": "", "google-chrome": "",
+    "brave-browser": "\U000f059f",
     "spotify": "", "code": "\U000f0a1e", "discord": "\U000f066f",
     "thunar": "", "dolphin": "", "pcmanfm": "",
     "pavucontrol": "\U000f057e",
