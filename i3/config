@@ -7,7 +7,7 @@ set $sup Mod4
 set $s ~/.config/i3/scripts
 set $r ~/.config/rofi/scripts
 set $term kitty
-set $browser firefox
+set $browser brave
 
 font pango:Iosevka Nerd Font 10
 
@@ -46,6 +46,8 @@ bindsym $mod+d exec --no-startup-id rofi -show drun
 bindsym $mod+Tab exec --no-startup-id rofi -show window
 ## Open browser
 bindsym $sup+f exec $browser
+## Open Brave
+bindsym $sup+b exec $browser
 ## Open Spotify
 bindsym $sup+s exec spotify
 ## Open Discord
