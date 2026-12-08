@@ -50,8 +50,6 @@ bindsym $sup+f exec firefox
 bindsym $sup+b exec $browser
 ## Open Spotify
 bindsym $sup+s exec spotify
-## Jot notebook - notes app
-bindsym $sup+j exec /home/metrix/Projects/notebook/build/bin/jot
 ## Open Discord
 bindsym $sup+d exec discord
 ## Show this keybinding list
@@ -196,3 +194,6 @@ bindsym $mod+Shift+e exec --no-startup-id $r/powermenu
 bindsym $mod+Shift+c reload
 ## Restart i3 in place
 bindsym $mod+Shift+r restart
+
+# Machine-specific bindings, kept out of the repo
+include ~/.config/i3/local.conf
