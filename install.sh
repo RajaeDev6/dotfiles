@@ -24,7 +24,7 @@ PKGS=(
   xorg-xprop xorg-xrandr xorg-setxkbmap xf86-input-libinput
   pavucontrol networkmanager
   polkit-gnome                     # password prompts, far lighter than the KDE agent
-  ttf-nerd-fonts-symbols           # bar icons (2 MB); text uses your Iosevka Nerd Font
+  ttf-nerd-fonts-symbols           # menu icons (2 MB); text uses your Iosevka Nerd Font
 )
 
 bold "Installing packages"
@@ -55,6 +55,8 @@ link rofi              "$HOME/.config/rofi"
 link picom             "$HOME/.config/picom"
 link dunst             "$HOME/.config/dunst"
 link kitty/kitty.conf  "$HOME/.config/kitty/kitty.conf"
+link polybar/fonts     "$HOME/.local/share/fonts/bar"
+fc-cache "$HOME/.local/share/fonts"
 ok "configs linked into ~/.config"
 
 bold "Touchpad tap-to-click"
