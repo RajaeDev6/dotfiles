@@ -120,16 +120,6 @@ active_border_color $accent
 inactive_border_color $surface2
 EOF
 for i in $(seq 0 15); do v="c$i"; echo "color$i ${!v}"; done >>"$out/kitty.conf"
-set -g @bg       "$bg"
-set -g @bg_alt   "$surface"
-set -g @bg_soft  "$surface2"
-set -g @fg       "$fg"
-set -g @fg_dim   "$muted"
-set -g @green    "$accent"
-set -g @green_hi "$c12"
-set -g @yellow   "$c3"
-set -g @red      "$urgent"
-EOF
 
 dunst_src="$HOME/.config/dunst/dunstrc"
 if [[ -f "$dunst_src" ]]; then
