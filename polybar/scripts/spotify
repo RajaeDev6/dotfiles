@@ -1,18 +1,27 @@
 #!/usr/bin/env bash
-# Streams Spotify's state to polybar. playerctl --follow pushes updates on
-# change, so nothing polls. Prints an empty line when Spotify is closed.
+# Streams Spotify's state to polybar as a pill. playerctl --follow pushes
+# updates on change, so nothing polls. Prints an empty line when Spotify is closed.
 pc="playerctl -p spotify"
-prev="%{A1:$pc previous:}\Uf04ae%{A}"
-next="%{A1:$pc next:}\Uf04ad%{A}"
+max=16
+
+colour() { sed -nE "s/^$1 *= *(#[0-9A-Fa-f]+).*/\1/p" ~/.cache/theme/polybar.ini 2>/dev/null; }
+bg=$(colour bg) accent=$(colour accent)
+bg=${bg:-#141414} accent=${accent:-#B3A0EE}
+
+# Glyphs from fonts/BarIcons.ttf
+left="%{F$bg}%{T3}"$'\ue000'"%{T-}%{F-}%{B$bg}"
+right="%{O2}%{B-}%{F$bg}%{T3}"$'\ue001'"%{T-}%{F-}%{O8}"
+prev="%{A1:$pc previous:}"$'\ue10a'"%{A}"
+next="%{A1:$pc next:}"$'\ue10d'"%{A}"
+
 while true; do
   $pc metadata --follow --format '{{status}}|{{xesam:title}}|{{xesam:artist}}' 2>/dev/null |
   while IFS='|' read -r status title artist; do
     if [[ -z "$status" || "$status" == Stopped ]]; then echo; continue; fi
-    [[ "$status" == Playing ]] && icon=$'\Uf03e4' || icon=$'\Uf040a'
-    text="${title//%\{/} · ${artist//%\{/}"
-    (( ${#text} > 40 )) && text="${text:0:39}…"
-    printf '%%{T2}%%{F-}%b  %%{A1:%s play-pause:}%s%%{A}  %b%%{T-}  %s\n' \
-      "$prev" "$pc" "$icon" "$next" "$text"
+    [[ "$status" == Playing ]] && icon=$'\ue10c' || icon=$'\ue10b'
+    text="${title//%\{/}${artist:+ · ${artist//%\{/}}"
+    (( ${#text} > max )) && text="${text:0:max-1}…"
+    printf '%s\n' "$left%{T2}$prev%{O6}%{F$accent}%{A1:$pc play-pause:}$icon%{A}%{F-}%{O6}$next%{T-}%{O10}$text$right"
   done
   echo
   sleep 3

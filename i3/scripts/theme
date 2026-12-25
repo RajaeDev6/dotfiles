@@ -78,7 +78,7 @@ EOF
 
 cat >"$out/polybar.ini" <<EOF
 [colors]
-bg = #E6$(a "$bg")
+bg = $bg
 surface = $surface2
 fg = $fg
 muted = $muted

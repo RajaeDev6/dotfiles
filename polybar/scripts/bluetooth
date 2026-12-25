@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 # Bar icon: off, on, or connected (with the device name).
+# Glyphs from fonts/BarIcons.ttf
+colour() { sed -nE "s/^$1 *= *(#[0-9A-Fa-f]+).*/\1/p" ~/.cache/theme/polybar.ini 2>/dev/null; }
 if ! bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
-  muted=$(grep -oP '^muted\s*=\s*\K\S+' ~/.cache/theme/polybar.ini 2>/dev/null)
-  echo "%{F${muted:-#6E6E6E}}%{T2}󰂲%{T-}%{F-}"; exit
+  muted=$(colour muted)
+  printf '%%{F%s}%%{T2}\ue102%%{T-}%%{F-}\n' "${muted:-#A3A3A3}"; exit
 fi
 name=$(bluetoothctl devices Connected 2>/dev/null | head -1 | cut -d' ' -f3-)
-if [[ -n "$name" ]]; then echo "%{T2}󰂱%{T-} $name"
-else echo "%{T2}󰂯%{T-}"; fi
+name="${name//%\{/}"
+(( ${#name} > 16 )) && name="${name:0:15}…"
+if [[ -n "$name" ]]; then
+  accent=$(colour accent)
+  printf '%%{F%s}%%{T2}\ue104%%{T-}%%{F-}%%{O6}%s\n' "${accent:-#B3A0EE}" "$name"
+else printf '%%{T2}\ue103%%{T-}\n'; fi

@@ -1,23 +1,31 @@
 #!/usr/bin/env python3
-# Lists open windows for polybar, focused one in the accent colour, click to
-# focus. Redraws on i3 window/workspace events instead of polling.
+# Lists open windows for polybar as pills, the focused one lifted with an
+# accent icon, click to focus. Redraws on i3 window/workspace events instead of polling.
 import configparser
 import json
 import os
 import subprocess
 
 THEME = os.path.expanduser("~/.cache/theme/polybar.ini")
-MAX_SHOWN = 6
+MAX_SHOWN = 4
+MAX_NAMED = 3  # past this only the focused window keeps its name
 
-ICONS = {
-    "kitty": "", "alacritty": "", "xterm": "",
-    "firefox": "", "chromium": "", "google-chrome": "",
-    "brave-browser": "\U000f059f",
-    "spotify": "", "code": "\U000f0a1e", "discord": "\U000f066f",
-    "thunar": "", "dolphin": "", "pcmanfm": "",
-    "pavucontrol": "\U000f057e",
+# Glyphs from fonts/BarIcons.ttf
+CAP_LEFT, CAP_RIGHT = "\ue000", "\ue001"
+TERMINAL, GLOBE, SPOTIFY, CODE = "\ue10e", "\ue10f", "\ue110", "\ue111"
+DISCORD, FOLDER, SLIDERS, WINDOW = "\ue112", "\ue113", "\ue114", "\ue115"
+
+APPS = {
+    "kitty": (TERMINAL, "Kitty"), "alacritty": (TERMINAL, "Alacritty"),
+    "xterm": (TERMINAL, "XTerm"),
+    "firefox": (GLOBE, "Firefox"), "chromium": (GLOBE, "Chromium"),
+    "google-chrome": (GLOBE, "Chrome"), "brave-browser": (GLOBE, "Brave"),
+    "spotify": (SPOTIFY, "Spotify"), "code": (CODE, "Code"),
+    "discord": (DISCORD, "Discord"),
+    "thunar": (FOLDER, "Thunar"), "dolphin": (FOLDER, "Dolphin"),
+    "org.kde.dolphin": (FOLDER, "Dolphin"), "pcmanfm": (FOLDER, "Files"),
+    "pavucontrol": (SLIDERS, "Volume"),
 }
-DEFAULT_ICON = ""
 
 
 def windows(node, ws=None):
@@ -37,29 +45,40 @@ def colours():
     ini = configparser.ConfigParser()
     ini.read(THEME)
     c = ini["colors"] if ini.has_section("colors") else {}
-    return c.get("accent", "#F580B2"), c.get("muted", "#AC9AAC")
+    return {"bg": "#141414", "surface": "#232323", "fg": "#F5F5F5",
+            "muted": "#A3A3A3", "accent": "#B3A0EE", **c}
+
+
+def pill(body, background):
+    return (f"%{{F{background}}}%{{T3}}{CAP_LEFT}%{{T-}}%{{F-}}"
+            f"%{{B{background}}}{body}%{{O2}}%{{B-}}"
+            f"%{{F{background}}}%{{T3}}{CAP_RIGHT}%{{T-}}%{{F-}}")
 
 
 def render():
-    accent, muted = colours()
+    c = colours()
     tree = json.loads(subprocess.run(["i3-msg", "-t", "get_tree"],
                                      capture_output=True, text=True).stdout)
+    found = list(windows(tree))
     parts = []
-    for node, props in windows(tree):
-        cls = (props.get("class") or props.get("instance") or "window")
-        key = cls.lower()
-        name = cls.replace("%", "").replace(":", "")
+    for node, props in found[:MAX_SHOWN]:
+        cls = props.get("class") or props.get("instance") or "window"
+        icon, name = APPS.get(cls.lower(), (WINDOW, cls))
+        name = name.replace("%", "").replace(":", "")
         if len(name) > 14:
             name = name[:13] + "…"
-        colour = accent if node.get("focused") else muted
-        icon = ICONS.get(key, DEFAULT_ICON)
-        parts.append(
-            f"%{{A1:i3-msg -q '[con_id={node['id']}]' focus:}}"
-            f"%{{F{colour}}}%{{T2}}{icon}%{{T-}} {name}%{{F-}}%{{A}}")
-    if len(parts) > MAX_SHOWN:
-        extra = len(parts) - MAX_SHOWN
-        parts = parts[:MAX_SHOWN] + [f"%{{F{muted}}}+{extra}%{{F-}}"]
-    print("   ".join(parts), flush=True)
+        focused = node.get("focused")
+        icon_colour = c["accent"] if focused else c["muted"]
+        text_colour = c["fg"] if focused else c["muted"]
+        body = f"%{{F{icon_colour}}}%{{T2}}{icon}%{{T-}}%{{F-}}"
+        if focused or len(found) <= MAX_NAMED:
+            body += f"%{{O7}}%{{F{text_colour}}}{name}%{{F-}}"
+        parts.append(f"%{{A1:i3-msg -q '[con_id={node['id']}]' focus:}}"
+                     f"{pill(body, c['surface'] if focused else c['bg'])}%{{A}}")
+    if len(found) > MAX_SHOWN:
+        extra = f"%{{F{c['muted']}}}+{len(found) - MAX_SHOWN}%{{F-}}"
+        parts.append(pill(extra, c["bg"]))
+    print("%{O6}".join(parts), flush=True)
 
 
 render()
